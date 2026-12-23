@@ -1,5 +1,9 @@
 name: contrôles
-on: [push, pull_request]
+on:
+  push:
+    # Une étiquette de version suit toujours un envoi déjà contrôlé.
+    branches: ['**']
+  pull_request:
 permissions:
   contents: read
 jobs:

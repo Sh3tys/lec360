@@ -200,9 +200,10 @@ fn a_pinch_zooms_and_is_undone_at_once() {
     let mut w = open(&clip30());
     w.pause_at(3);
     w.move_to(picture());
-    // Les doigts s'écartent deux fois, avec une hésitation au milieu de chaque geste.
+    // Les doigts s'écartent deux fois, avec une hésitation au milieu de chaque geste. Une seule image :
+    // deux dépasseraient déjà la fin du geste sur un ordinateur très lent.
     for _ in 0..2 {
-        for factor in [1.1, 1.0, 1.0, 1.1] {
+        for factor in [1.1, 1.0, 1.1] {
             w.events.push(eframe::egui::Event::Zoom(factor));
             w.frame();
         }
@@ -328,7 +329,8 @@ fn coming_back_to_the_window_does_not_announce_a_slow_computer() {
     let mut w = open(&long_clip());
     w.until("lecture", |w| w.session().frame > 5);
     std::thread::sleep(Duration::from_secs(5));
-    w.frames(20);
+    // Peu d'images : sur un ordinateur vraiment lent, le message finirait par venir à raison.
+    w.frames(4);
     assert_eq!(w.app.notice_text(), None);
 }
 

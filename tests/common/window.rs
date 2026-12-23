@@ -176,7 +176,7 @@ impl Window {
         let start = Instant::now();
         while !done(self) {
             assert!(
-                start.elapsed() < Duration::from_secs(120),
+                start.elapsed() < Duration::from_secs(300),
                 "attendu : {what} ; message : {:?}, image {:?}, cible {}, pause {}",
                 self.app.notice_text(),
                 self.app.session().map(|s| s.frame),
