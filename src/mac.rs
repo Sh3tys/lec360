@@ -1,14 +1,18 @@
 //! Ce que macOS demande à part : les fichiers ouverts depuis le Finder, « Quitter » pendant un
-//! export, la mise en veille et la langue.
+//! export, le menu, la mise en veille et la langue.
 
 use crate::i18n::{Key as Text, t};
 use eframe::egui;
 use objc2::ffi::class_addMethod;
 use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, Imp, NSObjectProtocol, ProtocolObject, Sel};
-use objc2::{MainThreadMarker, sel};
-use objc2_app_kit::{NSApplication, NSApplicationTerminateReply};
-use objc2_foundation::{NSActivityOptions, NSArray, NSLocale, NSProcessInfo, NSURL, ns_string};
+use objc2::{MainThreadMarker, MainThreadOnly, sel};
+use objc2_app_kit::{
+    NSApplication, NSApplicationTerminateReply, NSEventModifierFlags, NSMenu, NSMenuItem,
+};
+use objc2_foundation::{
+    NSActivityOptions, NSArray, NSLocale, NSProcessInfo, NSString, NSURL, ns_string,
+};
 use std::cell::RefCell;
 use std::mem::transmute;
 use std::path::PathBuf;
@@ -93,11 +97,48 @@ extern "C-unwind" fn may_quit(
     NSApplicationTerminateReply::TerminateCancel
 }
 
+/// Celui de winit est en anglais, sans de quoi réduire ou fermer la fenêtre au clavier.
+fn menu(main: MainThreadMarker) -> Retained<NSMenu> {
+    let item = |title: Text, action: Sel, key: &str| {
+        let (title, key) = (NSString::from_str(t(title)), NSString::from_str(key));
+        let new = NSMenuItem::alloc(main);
+        // SAFETY : AppKit connaît toutes ces actions.
+        unsafe { NSMenuItem::initWithTitle_action_keyEquivalent(new, &title, Some(action), &key) }
+    };
+    let others = item(Text::MenuHideOthers, sel!(hideOtherApplications:), "h");
+    others
+        .setKeyEquivalentModifierMask(NSEventModifierFlags::Option | NSEventModifierFlags::Command);
+    let app = [
+        item(Text::MenuAbout, sel!(orderFrontStandardAboutPanel:), ""),
+        NSMenuItem::separatorItem(main),
+        item(Text::MenuHide, sel!(hide:), "h"),
+        others,
+        item(Text::MenuShowAll, sel!(unhideAllApplications:), ""),
+        NSMenuItem::separatorItem(main),
+        item(Text::MenuQuit, sel!(terminate:), "q"),
+    ];
+    let window = [
+        item(Text::MenuMinimise, sel!(performMiniaturize:), "m"),
+        item(Text::Close, sel!(performClose:), "w"),
+    ];
+    let bar = NSMenu::new(main);
+    for (title, items) in [("lec360", &app[..]), (t(Text::MenuWindow), &window[..])] {
+        let menu = NSMenu::initWithTitle(NSMenu::alloc(main), &NSString::from_str(title));
+        items.iter().for_each(|item| menu.addItem(item));
+        let place = NSMenuItem::new(main);
+        place.setSubmenu(Some(&menu));
+        bar.addItem(&place);
+    }
+    bar
+}
+
 /// À appeler une fois la boucle d'événements créée, avant son départ : macOS annonce dès ce moment
 /// le fichier sur lequel on a double-cliqué. winit tient à rester le délégué de l'application, alors
 /// on ajoute ces réponses au sien.
 pub fn prepare() {
-    let app = NSApplication::sharedApplication(MainThreadMarker::new().expect("fil principal"));
+    let main = MainThreadMarker::new().expect("fil principal");
+    let app = NSApplication::sharedApplication(main);
+    app.setMainMenu(Some(&menu(main)));
     let delegate = app.delegate().expect("délégué de winit");
     let object: &AnyObject = (*delegate).as_ref();
     let class = std::ptr::from_ref(object.class()).cast_mut();

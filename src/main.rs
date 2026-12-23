@@ -57,7 +57,10 @@ fn main() -> eframe::Result {
     return eframe::run_native("lec360", options, start);
     #[cfg(target_os = "macos")]
     {
-        let events = winit::event_loop::EventLoop::with_user_event().build()?;
+        use winit::platform::macos::EventLoopBuilderExtMacOS;
+        let events = winit::event_loop::EventLoop::with_user_event()
+            .with_default_menu(false)
+            .build()?;
         lec360::mac::prepare();
         let mut window = eframe::create_native("lec360", options, start, &events);
         events.run_app(&mut window)?;

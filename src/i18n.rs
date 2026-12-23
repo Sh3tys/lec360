@@ -152,6 +152,13 @@ texts! {
     Remaining: "Reste environ", "Time left: about";
     KeepUsing: "Vous pouvez continuer à utiliser lec360.", "You can keep using lec360.";
     CannotStart: "lec360 n'a pas pu s'ouvrir sur ce Mac.", "lec360 could not open on this Mac.";
+    MenuAbout: "À propos de lec360", "About lec360";
+    MenuHide: "Masquer lec360", "Hide lec360";
+    MenuHideOthers: "Masquer les autres", "Hide Others";
+    MenuShowAll: "Tout afficher", "Show All";
+    MenuQuit: "Quitter lec360", "Quit lec360";
+    MenuWindow: "Fenêtre", "Window";
+    MenuMinimise: "Placer dans le Dock", "Minimize";
     QuitTitle: "Un export est en cours", "An export is running";
     QuitText: "Quitter maintenant l'annule et efface le fichier commencé.",
         "Quitting now cancels it and deletes the unfinished file.";
