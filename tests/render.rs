@@ -72,6 +72,12 @@ fn rotation(yaw: f32, pitch: f32, roll: f32) -> Quat {
     Quat::from_euler(EulerRot::YXZ, r(yaw), r(pitch), r(roll))
 }
 
+/// Sans carte graphique, macOS arrondit autrement son tout premier dessin : un niveau, par endroits.
+fn assert_same(a: &[u8], b: &[u8]) {
+    let (mean, max) = difference(a, b);
+    assert!(mean < 1e-4 && max <= 1, "moyenne {mean}, max {max}");
+}
+
 fn view(yaw: f32, pitch: f32, roll: f32, fov: f32, fish: f32) -> View {
     View {
         cam_from_view: rotation(yaw, pitch, roll),
@@ -531,7 +537,7 @@ fn the_fish_looks_at_every_new_frame() {
     drop(b);
     let mut fresh = Bench::new();
     fresh.renderer.upload(Source::Yuv420(&calm), 500);
-    assert!(after == fresh.draw(&view, FLAT));
+    assert_same(&after, &fresh.draw(&view, FLAT));
 }
 
 #[test]
@@ -571,7 +577,7 @@ fn without_the_fish_the_picture_is_untouched() {
     let before = b.view(90.0, 0.0, 0.0, 60.0, FLAT);
     let fish = b.draw(&view(90.0, 0.0, 0.0, 60.0, 1.0), FLAT);
     assert!(difference(&before, &fish).0 > 1.0);
-    assert!(b.view(90.0, 0.0, 0.0, 60.0, FLAT) == before);
+    assert_same(&b.view(90.0, 0.0, 0.0, 60.0, FLAT), &before);
 }
 
 #[test]
@@ -599,7 +605,7 @@ fn png_pixels_match_render() {
     let file = photo::save(&picture, Format::Png, Size::Natural, &fresh_dir("png"), "a").unwrap();
     let saved = image::open(file).unwrap().to_rgba8();
     assert_eq!(saved.dimensions(), size);
-    assert!(saved.into_raw() == b.view(20.0, -10.0, 5.0, 100.0, size));
+    assert_same(&saved.into_raw(), &b.view(20.0, -10.0, 5.0, 100.0, size));
 }
 
 #[test]

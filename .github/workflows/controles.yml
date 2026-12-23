@@ -9,7 +9,7 @@ jobs:
     env:
       # Pas de carte graphique ici : Mesa dessine avec le processeur.
       LIBGL_ALWAYS_SOFTWARE: 1
-      # Les tests lisent la fenêtre en français ici, en anglais sur le Mac.
+      # Les tests lisent la fenêtre dans la langue de l'ordinateur.
       LANG: fr_FR.UTF-8
     steps:
       - uses: actions/checkout@v7
@@ -27,4 +27,8 @@ jobs:
       - run: packaging/macos/app.sh mpv
       - run: echo "LIBRARY_PATH=$PWD/target/macos/mpv/lib" >>"$GITHUB_ENV"
       - run: cargo clippy --locked --all-targets -- -D warnings
-      - run: cargo test --locked
+      # Sans carte graphique, macOS met une demi-seconde par image : les tests de la fenêtre, ui et
+      # subject, dépasseraient leurs délais.
+      - run: >
+          cargo test --locked --lib --test cancel --test export --test hunt --test player --test probe
+          --test pursuit --test refused --test render --test thumbs
