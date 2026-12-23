@@ -37,6 +37,9 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           merge-multiple: true
-      - run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "lec360 ${GITHUB_REF_NAME#v}" --generate-notes lec360-*
+      - run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "lec360 ${GITHUB_REF_NAME#v}" --notes "$NOTES" lec360-*
         env:
           GH_TOKEN: ${{ github.token }}
+          NOTES: |
+            [How to install](https://github.com/Sh3tys/lec360#install) on a Mac or on Linux.
+            [Comment installer](https://github.com/Sh3tys/lec360/blob/main/README.fr.md#installer) sur un Mac ou sous Linux.
