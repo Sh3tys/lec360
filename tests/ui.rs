@@ -631,6 +631,21 @@ fn shortcuts_are_changed_in_the_settings() {
     assert!(!shown(&mut w, button.0, button.1), "plus rien à remettre");
 }
 
+#[test]
+fn a_panel_too_tall_shows_that_it_scrolls() {
+    let shown = |height| {
+        let mut w = Window::open((1280, height), 1.0, &clip30());
+        w.pause_at(5);
+        w.click("Paramètres", "Settings");
+        w.frames(20);
+        let beside = Rect::from_min_max(pos2(1264.0, 100.0), pos2(1280.0, height as f32 - 140.0));
+        let image = crop(&w, beside);
+        image.pixels().any(|p| p.0[0] > 60)
+    };
+    assert!(shown(700));
+    assert!(!shown(1000));
+}
+
 /// Les deux versions vivent côte à côte : la seconde part des réglages de la première.
 #[test]
 fn settings_of_version_1_are_the_starting_point() {
@@ -742,7 +757,9 @@ fn the_help_scrolls_in_the_smallest_window() {
 }
 
 fn crop(w: &Window, r: Rect) -> image::RgbaImage {
-    let all = image::RgbaImage::from_raw(SIZE.0, SIZE.1, w.image()).unwrap();
+    let bytes = w.image();
+    let tall = bytes.len() as u32 / 4 / SIZE.0;
+    let all = image::RgbaImage::from_raw(SIZE.0, tall, bytes).unwrap();
     let (x, y) = (r.left().ceil() as u32, r.top().ceil() as u32);
     let (width, height) = (r.right() as u32 - x, r.bottom() as u32 - y);
     image::imageops::crop_imm(&all, x, y, width, height).to_image()

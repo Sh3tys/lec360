@@ -192,9 +192,9 @@ texts! {
     SubjectFrame: "Cadre du sujet", "Subject frame";
     FrameAlways: "Toujours", "Always";
     FrameBriefly: "Un instant", "Briefly";
-    SubjectFrameNote: "Visible ici seulement, jamais dans vos vidéos et photos.",
+    SubjectFrameNote: "Visible ici, jamais dans vos vidéos et photos.",
         "Only shown here, never in your videos and photos.";
-    SettingsNote: "Raccourcis du clavier. Cliquez sur une touche pour la changer.",
+    SettingsNote: "Raccourcis : cliquez sur une touche pour la changer.",
         "Keyboard shortcuts. Click a key to change it.";
     PressKey: "Appuyez sur la nouvelle touche. Échap pour garder l'ancienne.",
         "Press the new key. Escape to keep the old one.";

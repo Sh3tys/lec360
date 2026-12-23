@@ -9,6 +9,8 @@ jobs:
     env:
       # Pas de carte graphique ici : Mesa dessine avec le processeur.
       LIBGL_ALWAYS_SOFTWARE: 1
+      # Les tests lisent la fenêtre en français ici, en anglais sur le Mac.
+      LANG: fr_FR.UTF-8
     steps:
       - uses: actions/checkout@v7
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libmpv-dev ffmpeg libegl1 libgl1-mesa-dri

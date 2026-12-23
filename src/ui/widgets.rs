@@ -38,6 +38,8 @@ pub fn install_theme(ctx: &egui::Context) {
         s.spacing.item_spacing = vec2(6.0, 6.0);
         s.spacing.button_padding = vec2(12.0, 6.0);
         s.spacing.interact_size.y = 32.0;
+        // Une fine barre dit qu'il y a une suite, sans attendre que la souris passe dessus.
+        s.spacing.scroll.dormant_handle_opacity = 0.5;
         let v = &mut s.visuals;
         v.override_text_color = Some(TEXT);
         v.weak_text_color = Some(WEAK);

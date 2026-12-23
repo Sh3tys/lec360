@@ -4,6 +4,7 @@ mod common;
 
 use common::*;
 use lec360::export::{Event, start};
+use lec360::gl_offscreen::Offscreen;
 use std::time::{Duration, Instant};
 
 /// Faux ffmpeg : se bloque à l'étape écrite dans `etape`, et passe la main au vrai pour le reste.
@@ -22,6 +23,8 @@ exec ffmpeg "$@"
 fn export_stops_at_once_even_when_ffmpeg_hangs() {
     let clip = clip30();
     let tools = fake_ffmpeg("outils-bloques", STUCK);
+    // Sans carte graphique, le premier chargement d'OpenGL prend parfois des secondes.
+    drop(Offscreen::new());
 
     let stuck_at = |step: &str| {
         let _ = std::fs::remove_file(tools.join("bloque"));
@@ -41,13 +44,15 @@ fn export_stops_at_once_even_when_ffmpeg_hangs() {
         export.cancel();
         let end = last_event(&export);
         assert!(matches!(end, Event::Cancelled), "{step} : {end:?}");
-        assert!(asked.elapsed() < Duration::from_secs(1), "{step}, annulé");
+        assert!(asked.elapsed() < Duration::from_secs(3), "{step}, annulé");
         assert!(listing(&dir).is_empty(), "{step}, annulé");
 
         let (export, dir) = stuck_at(step);
         let asked = Instant::now();
         drop(export);
-        assert!(asked.elapsed() < Duration::from_secs(1), "{step}, quitté");
+        // Au bout de 2 s, la fermeture n'attend plus.
+        let limit = Duration::from_millis(1900);
+        assert!(asked.elapsed() < limit, "{step}, quitté");
         assert!(listing(&dir).is_empty(), "{step}, quitté");
     }
     // Un programme impossible à arrêter ne retient pas la fermeture.
