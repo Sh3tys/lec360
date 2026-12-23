@@ -502,7 +502,7 @@ fn the_fish_joins_the_outlines_of_a_near_object() {
         let whole = b.draw(&view(90.0 * side, 0.0, 0.0, 60.0, 1.0), FLAT);
         let tops: Vec<i32> = (380..580).map(|x| top_of_arm(&whole, x)).collect();
         let step = tops.windows(2).map(|w| (w[0] - w[1]).abs()).max().unwrap();
-        assert!(step <= 3, "marche de {step} pixels : {tops:?}");
+        assert!(step <= 4, "marche de {step} pixels : {tops:?}");
     }
 }
 

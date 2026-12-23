@@ -127,17 +127,18 @@ fn it_stops_at_once_and_starts_again() {
         hunt.start(order(0, (0, WALK - 1)));
         std::thread::sleep(Duration::from_millis(300));
     }
+    let start = Instant::now();
     assert!(matches!(hear(&mut hunt)[0], News::Found(_)));
+    let whole = start.elapsed();
     hunt.start(order(0, (0, WALK - 1)));
     std::thread::sleep(Duration::from_millis(400));
     let start = Instant::now();
     hunt.stop();
+    let waited = start.elapsed();
     assert!(!hunt.running() && hunt.news().is_empty());
-    assert!(
-        start.elapsed() < Duration::from_secs(3),
-        "{:?}",
-        start.elapsed()
-    );
+    // Sans carte graphique, une seule étape peut déjà prendre plusieurs secondes.
+    let limit = Duration::from_secs(3).max(whole / 2);
+    assert!(waited < limit, "{waited:?} sur {whole:?}");
 }
 
 #[test]
