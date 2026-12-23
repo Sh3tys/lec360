@@ -1,0 +1,18 @@
+#!/bin/sh
+here=$(dirname "$(readlink -f "$0")")
+export PATH="$here/usr/bin:$PATH"
+# Les pilotes de l'ordinateur ont besoin de ses propres bibliothèques, plus récentes que les nôtres :
+# un dossier de secours ne sert que si l'une des siennes manque.
+known=$(PATH="$PATH:/usr/sbin:/sbin" ldconfig -p 2>/dev/null)
+for family in "$here"/usr/fallback/*; do
+    for lib in "$family"/*; do
+        case $known in
+        *"${lib##*/} (libc6,x86-64"*) ;;
+        *)
+            export LD_LIBRARY_PATH="$family${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+            break
+            ;;
+        esac
+    done
+done
+exec "$here/usr/bin/lec360" "$@"

@@ -1,0 +1,22 @@
+lec360 embeds three small neural networks. They run on the computer's processor; nothing is ever
+sent anywhere. All three are distributed under the Apache License 2.0, reproduced in LICENSE.
+
+reperage.onnx    YOLOX-Nano, Copyright (c) 2021-2022 Megvii Inc.
+                 Finds people and 79 kinds of objects.
+                 https://github.com/Megvii-BaseDetection/YOLOX (release 0.1.1rc0, yolox_nano.onnx)
+                 Unchanged.
+
+suivi.onnx       VitTrack, by Pengyu Liu, from the OpenCV Model Zoo.
+                 Follows anything from one image to the next.
+                 https://github.com/opencv/opencv_zoo/tree/main/models/object_tracking_vittrack
+                 (object_tracking_vittrack_2023sep.onnx) Unchanged.
+
+empreinte.onnx   person-reidentification-retail-0288, Copyright (c) Intel Corporation,
+                 from the Open Model Zoo. Tells people apart.
+                 https://github.com/openvinotoolkit/open_model_zoo
+                 Converted from the OpenVINO format to ONNX with convertir.py, same weights.
+
+SHA-256
+c29f55170db3f7681a43c32751508c5b66eb43cdba617d8c4f56ebc68ac3fa50  empreinte.onnx
+c789161ed43c8269fcd4e67c67eeeb4e80c622da2eb296a20bc6007bd18a0b7d  reperage.onnx
+2990f0b7cd44d92afa48cd97db6de7be113fc1d9594fddb74e2725c10478e91d  suivi.onnx

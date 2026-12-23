@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=lec360
+GenericName=360 video player
+GenericName[fr]=Lecteur de vidéos 360
+Comment=Play, reframe and export GoPro MAX 360 videos
+Comment[fr]=Lire, recadrer et exporter les vidéos 360 de la GoPro MAX
+Exec=lec360 %f
+Icon=lec360
+Terminal=false
+Categories=AudioVideo;Video;Player;
+MimeType=video/x-gopro-360;
+Keywords=360;gopro;max;video;reframe;
+StartupWMClass=lec360

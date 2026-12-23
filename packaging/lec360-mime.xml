@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="video/x-gopro-360">
+    <comment>GoPro MAX 360 video</comment>
+    <comment xml:lang="fr">Vidéo 360 de GoPro MAX</comment>
+    <sub-class-of type="video/mp4"/>
+    <glob pattern="*.360"/>
+  </mime-type>
+</mime-info>
