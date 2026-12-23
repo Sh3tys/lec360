@@ -89,10 +89,11 @@ impl Export {
 impl Drop for Export {
     fn drop(&mut self) {
         self.cancel();
-        // Le temps d'effacer le fichier commencé, sans retenir longtemps la fenêtre.
+        // Le temps de tout arrêter, sans retenir longtemps la fenêtre.
         let limit = Instant::now() + Duration::from_secs(2);
         let left = || limit.saturating_duration_since(Instant::now());
         while let Ok(Event::Progress { .. }) = self.events.recv_timeout(left()) {}
+        self.tools.discard();
     }
 }
 
@@ -118,6 +119,8 @@ pub fn start(job: Job) -> Export {
 struct Tools {
     cancelled: AtomicBool,
     running: Mutex<Vec<Child>>,
+    /// Fichier commencé.
+    part: Mutex<Option<PathBuf>>,
 }
 
 struct Tool {
@@ -130,6 +133,14 @@ impl Tools {
     fn cancel(&self) {
         self.cancelled.store(true, Relaxed);
         self.kill();
+    }
+
+    /// Efface le fichier commencé, s'il existe encore. Une seule fois : l'export suivant peut porter
+    /// le même nom.
+    fn discard(&self) {
+        if let Some(part) = self.part.lock().unwrap().take() {
+            let _ = std::fs::remove_file(part);
+        }
     }
 
     fn kill(&self) {
@@ -185,14 +196,13 @@ fn run(job: &Job, events: &Sender<Event>, tools: &Tools) -> Result<(PathBuf, boo
         })
         .unwrap()
         .map_err(folder)?;
+    *tools.part.lock().unwrap() = Some(part.clone());
     let result = encode(job, &part, events, tools).and_then(|repaired| {
         let out = free().next().unwrap();
         std::fs::rename(&part, &out).map_err(folder)?;
         Ok((out, repaired))
     });
-    if result.is_err() {
-        let _ = std::fs::remove_file(&part);
-    }
+    tools.discard();
     result
 }
 

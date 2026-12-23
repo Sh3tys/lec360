@@ -55,9 +55,10 @@ fn export_stops_at_once_even_when_ffmpeg_hangs() {
         assert!(asked.elapsed() < limit, "{step}, quitté");
         assert!(listing(&dir).is_empty(), "{step}, quitté");
     }
-    // Un programme impossible à arrêter ne retient pas la fermeture.
-    let (export, _) = stuck_at("tenace");
+    // Un programme impossible à arrêter ne retient pas la fermeture, et ne laisse rien derrière lui.
+    let (export, dir) = stuck_at("tenace");
     let asked = Instant::now();
     drop(export);
     assert!(asked.elapsed() < Duration::from_secs(4), "tenace");
+    assert!(listing(&dir).is_empty(), "tenace");
 }

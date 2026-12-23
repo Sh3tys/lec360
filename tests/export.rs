@@ -258,10 +258,8 @@ fn dropping_the_export_removes_part() {
     let clip = fake_360(&shared_dir(), "clip90.360", 90);
     let export = start(job(&clip, &dir, (0, 89)));
     export.events.recv_timeout(Duration::from_secs(60)).unwrap();
-    let asked = Instant::now();
     drop(export);
-    // Au bout de 2 s, la fermeture n'attend plus : sans carte graphique, cela peut arriver.
-    assert!(listing(&dir).is_empty() || asked.elapsed() >= Duration::from_secs(2));
+    assert!(listing(&dir).is_empty());
 }
 
 #[test]
