@@ -7,7 +7,7 @@ Play, reframe and export the `.360` videos of the GoPro MAX, on Linux and macOS.
 *Unofficial project, not affiliated with GoPro. Compatible with GoPro MAX files.*
 
 - **Plays `.360` files directly**, with sound: drag to look around, zoom with the wheel or by pinching the trackpad.
-- **Little planet**: zoom all the way out and the horizon wraps around the camera.
+- **Little planet**: zoom all the way out, then drag the picture up: the horizon wraps around the camera.
 - **Follows a person or an object**: click on it and the view stays on it, even when the camera moves around it. A frame shows it
   while you edit, never in the exported video.
 - **Level horizon and no shake**, using the motion data recorded by the camera.

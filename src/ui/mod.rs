@@ -1092,6 +1092,7 @@ impl App {
                 &[
                     (t(Text::HelpDrag), t(Text::HelpDragDo)),
                     (t(Text::HelpWheel), t(Text::HelpWheelDo)),
+                    (t(Text::HelpPlanet), t(Text::HelpPlanetDo)),
                     (t(Text::HelpClick), t(Text::HelpClickDo)),
                     (t(Text::HelpDouble), t(Text::HelpDoubleDo)),
                     (&both(LeanLeft, LeanRight), t(Text::HelpLeanDo)),

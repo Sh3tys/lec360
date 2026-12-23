@@ -7,7 +7,7 @@ Lire, recadrer et exporter les vidéos `.360` de la GoPro MAX, sous Linux et mac
 *Projet non officiel, sans lien avec GoPro. Compatible avec les fichiers de la GoPro MAX.*
 
 - **Lit directement les fichiers `.360`**, avec le son : glissez pour regarder autour, zoomez à la molette ou en pinçant le trackpad.
-- **Petite planète** : dézoomez jusqu'au bout, l'horizon s'enroule autour de la caméra.
+- **Petite planète** : dézoomez à fond, puis tirez l'image vers le haut : l'horizon s'enroule autour de la caméra.
 - **Suit une personne ou un objet** : cliquez dessus, la vue ne le quitte plus, même si la caméra tourne autour. Un cadre le montre
   pendant le montage, jamais dans la vidéo exportée.
 - **Horizon droit et secousses enlevées**, grâce aux mouvements enregistrés par la caméra.

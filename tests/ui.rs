@@ -186,6 +186,13 @@ fn zooming_out_ends_with_the_little_planet() {
     assert!((-45.0..-15.0).contains(&pitch), "{pitch}");
     w.drag(picture(), picture() + vec2(0.0, -300.0));
     assert_eq!(w.session().framing().pitch, -90.0, "vue du dessus");
+    w.key(Key::H);
+    w.frames(3);
+    let (fr, en) = (
+        "Dézoomer à fond, puis tirer l'image vers le haut",
+        "Zoom all the way out, then drag the picture up",
+    );
+    assert!(w.find(fr, en).is_some(), "l'aide donne ce geste");
 }
 
 #[test]

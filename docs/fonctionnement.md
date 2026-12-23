@@ -26,7 +26,7 @@ La piste GPMF donne l'orientation, une valeur par image :
 
 ## L'effet poisson
 
-L'image s'arrondit et la jonction s'efface. La petite planète, elle, vient toute seule en dézoomant : au-delà de 100° de champ, l'image plate laisse place à une projection de plus en plus ronde (`projection` dans `src/render.rs`).
+L'image s'arrondit et la jonction s'efface. La petite planète, elle, vient en dézoomant puis en regardant vers le bas : au-delà de 100° de champ, l'image plate laisse place à une projection de plus en plus ronde (`projection` dans `src/render.rs`).
 
 `src/weld.rs` raccorde les objectifs, une fois par image :
 

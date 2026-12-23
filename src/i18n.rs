@@ -170,6 +170,9 @@ texts! {
     HelpWheel: "Molette", "Wheel";
     HelpWheelDo: "Zoomer. Trackpad : pincez, ou glissez à deux doigts",
         "Zoom. Trackpad: pinch, or slide two fingers";
+    HelpPlanet: "Planète", "Planet";
+    HelpPlanetDo: "Dézoomer à fond, puis tirer l'image vers le haut",
+        "Zoom all the way out, then drag the picture up";
     HelpClick: "Clic", "Click";
     HelpClickDo: "Suivre cette personne ou cet objet", "Follow this person or object";
     HelpDouble: "Double-clic", "Double-click";
