@@ -327,10 +327,13 @@ pub fn note(ui: &mut Ui, text: &str) {
 
 pub fn folder(ui: &mut Ui, dir: &Path) -> bool {
     title(ui, t(Text::SaveIn));
+    #[cfg(target_os = "macos")]
+    let name = crate::mac::folder_name(dir);
+    #[cfg(not(target_os = "macos"))]
     let name = dir.file_name().unwrap_or(dir.as_os_str()).to_string_lossy();
     let name = match name.char_indices().nth(24) {
         Some((cut, _)) => format!("{}…", &name[..cut]),
-        None => name.into_owned(),
+        None => name.to_string(),
     };
     let label = format!("{} : {name}", t(Text::ChangeFolder));
     button(ui, Look::Quiet, Icon::Folder, &name, &label)

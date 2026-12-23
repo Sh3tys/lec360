@@ -1,5 +1,5 @@
 //! Ce que macOS demande à part : les fichiers ouverts depuis le Finder, « Quitter » pendant un
-//! export, le menu, la mise en veille et la langue.
+//! export, le menu, la mise en veille, la langue et le nom des dossiers.
 
 use crate::i18n::{Key as Text, t};
 use eframe::egui;
@@ -11,11 +11,12 @@ use objc2_app_kit::{
     NSApplication, NSApplicationTerminateReply, NSEventModifierFlags, NSMenu, NSMenuItem,
 };
 use objc2_foundation::{
-    NSActivityOptions, NSArray, NSLocale, NSProcessInfo, NSString, NSURL, ns_string,
+    NSActivityOptions, NSArray, NSFileManager, NSLocale, NSProcessInfo, NSString, NSURL, ns_string,
 };
 use std::cell::RefCell;
+use std::collections::HashMap;
 use std::mem::transmute;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::{Mutex, OnceLock};
 
@@ -29,6 +30,7 @@ type Activity = (
 );
 thread_local! {
     static ACTIVITY: RefCell<Option<Activity>> = const { RefCell::new(None) };
+    static NAMES: RefCell<HashMap<PathBuf, String>> = RefCell::default();
 }
 
 /// Fichier choisi dans le Finder depuis le dernier appel. Pendant un export, le Mac ne s'endort pas
@@ -55,6 +57,18 @@ pub fn news(ctx: &egui::Context, exporting: bool, playing: bool) -> Option<PathB
         }
     });
     FILE.lock().unwrap().take()
+}
+
+/// Nom d'un dossier dans le Finder : « Images » pour Pictures. Demandé une seule fois au disque.
+pub fn folder_name(dir: &Path) -> String {
+    let ask = || {
+        let path = NSString::from_str(&dir.to_string_lossy());
+        NSFileManager::defaultManager().displayNameAtPath(&path)
+    };
+    NAMES.with_borrow_mut(|names| {
+        let name = names.entry(dir.into());
+        name.or_insert_with(|| ask().to_string()).clone()
+    })
 }
 
 /// À appeler après la boucle d'événements. eframe se tait quand la fenêtre n'a pas pu s'ouvrir.
