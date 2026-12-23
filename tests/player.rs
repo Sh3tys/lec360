@@ -122,6 +122,19 @@ fn end_of_clip_pauses_then_play_restarts() {
     assert!(!b.player.paused(), "{again:?}");
 }
 
+/// La dernière image peut se perdre quand la fenêtre est occupée à ce moment-là.
+#[test]
+fn a_missing_last_image_is_asked_again_but_not_forever() {
+    let mut clip = probe(&clip30()).unwrap();
+    clip.frames += 1;
+    let mut b = Bench::open(&clip30());
+    b.player.open(&clip).unwrap();
+    b.player.set_paused(false);
+    b.until("fin du clip", |p, _| p.ended());
+    let again = b.until("abandon", |p, _| !p.waiting());
+    assert!(again.len() > 4 && again.last() == Some(&29), "{again:?}");
+}
+
 #[test]
 fn next_clip_replaces_the_first() {
     let mut b = Bench::open(&clip30());

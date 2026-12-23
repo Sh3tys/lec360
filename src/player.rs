@@ -40,7 +40,8 @@ pub struct Player {
     wanted: Option<u32>,
     waiting: Option<Instant>,
     paused: bool,
-    ended: bool,
+    /// Depuis quand le clip est fini.
+    ended: Option<Instant>,
     dropped: i64,
     error: Option<String>,
 }
@@ -99,7 +100,7 @@ impl Player {
             wanted: None,
             waiting: None,
             paused: true,
-            ended: false,
+            ended: None,
             dropped: 0,
             error: None,
         };
@@ -146,7 +147,7 @@ impl Player {
         self.fps = clip.rate();
         self.last = clip.frames.saturating_sub(1);
         self.opening = self.opening % ((1 << OPENING_BITS) - 1) + 1;
-        (self.frame, self.wanted, self.ended, self.error) = (0, None, false, None);
+        (self.frame, self.wanted, self.ended, self.error) = (0, None, None, None);
         self.loaded = false;
         self.waiting = Some(Instant::now());
 
@@ -229,7 +230,9 @@ impl Player {
         {
             self.seek(n, true);
         }
-        if self.wanted.is_none_or(|n| n == self.frame) {
+        // La dernière image peut suivre l'annonce de la fin. Celle d'un fichier abîmé ne vient jamais.
+        let expected = |end: Instant| self.frame < self.last && end.elapsed() < 10 * RETRY;
+        if self.wanted.is_none_or(|n| n == self.frame) && !self.ended.is_some_and(expected) {
             (self.wanted, self.waiting) = (None, None);
         }
         Some((texture, self.frame))
@@ -243,7 +246,7 @@ impl Player {
                     change: PropertyData::Flag(true),
                     ..
                 }) => {
-                    (self.ended, self.paused) = (true, true);
+                    (self.ended, self.paused) = (Some(Instant::now()), true);
                     self.waiting = Instant::now().checked_sub(2 * RETRY);
                 }
                 Ok(Event::PropertyChange {
@@ -282,7 +285,7 @@ impl Player {
     }
 
     pub fn ended(&self) -> bool {
-        self.ended
+        self.ended.is_some()
     }
 
     pub fn paused(&self) -> bool {
@@ -290,7 +293,7 @@ impl Player {
     }
 
     pub fn set_paused(&mut self, paused: bool) {
-        if !paused && self.ended {
+        if !paused && self.ended() {
             self.seek(0, true);
         }
         self.paused = paused;
@@ -304,7 +307,7 @@ impl Player {
     /// `exact` : cette image précisément. Sinon l'image clé d'avant, bien plus rapide à afficher.
     pub fn seek(&mut self, frame: u32, exact: bool) {
         let frame = frame.min(self.last);
-        self.ended = false;
+        self.ended = None;
         self.wanted = exact.then_some(frame);
         self.waiting = Some(Instant::now());
         if !self.loaded {
