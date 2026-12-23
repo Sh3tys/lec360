@@ -1,0 +1,77 @@
+name: essai
+on:
+  push:
+    branches: [essai-mac]
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+jobs:
+  preparer:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: gh release view essai >/dev/null 2>&1 || gh release create essai --target "$GITHUB_SHA" --prerelease --title "Essai automatique" --notes "Sera retiré."
+  linux:
+    needs: preparer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      LIBGL_ALWAYS_SOFTWARE: 1
+      LANG: fr_FR.UTF-8
+      RUST_BACKTRACE: 1
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libmpv-dev ffmpeg libegl1 libgl1-mesa-dri
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: |
+          set -o pipefail
+          cargo test --locked --no-fail-fast 2>&1 | tee tests-linux.txt
+      - if: always()
+        run: gh release upload essai tests-linux.txt --clobber
+  tests:
+    needs: preparer
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable
+      - run: |
+          set -o pipefail
+          {
+            set -e
+            packaging/macos/app.sh mpv
+            export LIBRARY_PATH=$PWD/target/macos/mpv/lib
+            cargo clippy --locked --all-targets -- -D warnings
+            cargo test --locked --no-fail-fast
+          } 2>&1 | tee tests-macos.txt
+      - if: always()
+        run: gh release upload essai tests-macos.txt --clobber
+  application:
+    needs: preparer
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - run: |
+          set -o pipefail
+          packaging/macos/app.sh 2>&1 | tee application.txt
+      - if: always()
+        run: gh release upload essai application.txt --clobber
+      - run: gh release upload essai target/macos/lec360-macos.zip --clobber
+  fenetre:
+    needs: application
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: gh release download essai -p lec360-macos.zip && ditto -x -k lec360-macos.zip /Applications
+      - run: |
+          mkdir vues
+          bash essai-mac.sh >vues/journal.txt 2>&1 || true
+          for f in vues/*; do mv "$f" "vues/${{ matrix.os }}-$(basename "$f")"; done
+          gh release upload essai vues/* --clobber
